@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATMOSPHERA — Weather</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Scroll progress bar -->
+  <div id="scroll-bar"></div>
+
+  <!-- Dynamic animated background -->
+  <div id="bg-layer" class="bg-layer">
+    <canvas id="particle-canvas"></canvas>
+    <div class="bg-gradient"></div>
+    <div class="bg-overlay"></div>
+  </div>
+
+  <!-- Weather condition animated elements -->
+  <div id="weather-fx" class="weather-fx"></div>
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">ATMOSPHERA</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+      <span class="toggle-icon" id="toggleIcon">☽</span>
+    </button>
+  </header>
+
+  <!-- ═══ MAIN APP ═══ -->
+  <main class="app">
+
+    <!-- Search Section -->
+    <section class="search-section">
+      <h1 class="hero-title">
+        <span class="title-line">What's the</span>
+        <em class="title-line accent">weather like?</em>
+      </h1>
+      <div class="search-wrapper">
+        <div class="search-box" id="searchBox">
+          <span class="search-icon">⌕</span>
+          <input
+            type="text"
+            id="cityInput"
+            class="search-input"
+            placeholder="Enter city name..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="search-btn" id="searchBtn">
+            <span>Search</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+        <button class="geo-btn" id="geoBtn" title="Use my location">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+            <line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>
+          </svg>
+          My Location
+        </button>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div class="loader" id="loader">
+      <div class="loader-rings">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+      </div>
+      <p class="loader-text">Reading the atmosphere<span class="dots"></span></p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" id="errorState">
+      <span class="error-icon">⚠</span>
+      <p class="error-msg" id="errorMsg">City not found. Try again.</p>
+    </div>
+
+    <!-- ═══ WEATHER DASHBOARD ═══ -->
+    <div class="dashboard" id="dashboard">
+
+      <!-- Current Weather Card -->
+      <section class="current-card glass-card" id="currentCard">
+        <div class="current-top">
+          <div class="location-info">
+            <div class="city-name" id="cityName">—</div>
+            <div class="country-date">
+              <span id="countryName">—</span>
+              <span class="separator">·</span>
+              <span id="currentDate">—</span>
+            </div>
+          </div>
+          <div class="weather-icon-wrap">
+            <div class="weather-icon-main" id="weatherIconMain"></div>
+          </div>
+        </div>
+
+        <div class="temp-display">
+          <span class="temp-value" id="tempValue">—</span>
+          <div class="temp-meta">
+            <div class="temp-unit-toggle">
+              <button class="unit-btn active" id="celsiusBtn">°C</button>
+              <span>/</span>
+              <button class="unit-btn" id="fahrenheitBtn">°F</button>
+            </div>
+            <div class="feels-like">Feels like <span id="feelsLike">—</span></div>
+          </div>
+        </div>
+
+        <div class="weather-desc" id="weatherDesc">—</div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-icon">💧</div>
+            <div class="stat-value" id="humidity">—</div>
+            <div class="stat-label">Humidity</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">💨</div>
+            <div class="stat-value" id="windSpeed">—</div>
+            <div class="stat-label">Wind</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">👁</div>
+            <div class="stat-value" id="visibility">—</div>
+            <div class="stat-label">Visibility</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">☀</div>
+            <div class="stat-value" id="uvIndex">—</div>
+            <div class="stat-label">UV Index</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">⬆</div>
+            <div class="stat-value" id="tempHigh">—</div>
+            <div class="stat-label">High</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">⬇</div>
+            <div class="stat-value" id="tempLow">—</div>
+            <div class="stat-label">Low</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sun / Moon Card -->
+      <section class="sun-card glass-card">
+        <h3 class="card-title">Sun & Moon</h3>
+        <div class="sun-arc-wrap">
+          <svg class="sun-arc" viewBox="0 0 260 140">
+            <defs>
+              <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#ff6b35"/>
+                <stop offset="100%" style="stop-color:#ffd700"/>
+              </linearGradient>
+            </defs>
+            <path class="arc-track" d="M 20 130 A 110 110 0 0 1 240 130" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+            <path class="arc-fill" id="sunArcFill" d="M 20 130 A 110 110 0 0 1 240 130" fill="none" stroke="url(#arcGrad)" stroke-width="3" stroke-linecap="round"/>
+            <circle class="sun-dot" id="sunDot" cx="20" cy="130" r="8" fill="#ffd700"/>
+          </svg>
+        </div>
+        <div class="sun-times">
+          <div class="sun-time-item">
+            <span class="sun-label">Sunrise</span>
+            <span class="sun-value" id="sunrise">—</span>
+          </div>
+          <div class="sun-time-item">
+            <span class="sun-label">Sunset</span>
+            <span class="sun-value" id="sunset">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Air Quality / Pressure Card -->
+      <section class="pressure-card glass-card">
+        <h3 class="card-title">Atmosphere</h3>
+        <div class="pressure-gauge">
+          <svg class="gauge-svg" viewBox="0 0 200 120">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#00c9ff"/>
+                <stop offset="50%" style="stop-color:#92fe9d"/>
+                <stop offset="100%" style="stop-color:#fc466b"/>
+              </linearGradient>
+            </defs>
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="12" stroke-linecap="round"/>
+            <path class="gauge-bar" id="pressureArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="125"/>
+            <text x="100" y="95" text-anchor="middle" class="gauge-val" id="pressureVal">—</text>
+            <text x="100" y="112" text-anchor="middle" class="gauge-unit">hPa</text>
+          </svg>
+        </div>
+        <div class="atmosphere-stats">
+          <div class="atm-item">
+            <span class="atm-label">Dew Point</span>
+            <span class="atm-val" id="dewPoint">—</span>
+          </div>
+          <div class="atm-item">
+            <span class="atm-label">Cloud Cover</span>
+            <span class="atm-val" id="cloudCover">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5-Day Forecast -->
+      <section class="forecast-section glass-card">
+        <h3 class="card-title">5-Day Forecast</h3>
+        <div class="forecast-grid" id="forecastGrid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Hourly Forecast -->
+      <section class="hourly-section glass-card">
+        <h3 class="card-title">Hourly</h3>
+        <div class="hourly-scroll" id="hourlyScroll">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ① WEATHER VIBE ── personality sentence -->
+      <section class="vibe-card glass-card">
+        <h3 class="card-title">Today's Vibe</h3>
+        <div class="vibe-content">
+          <div class="vibe-quote" id="vibeQuote">—</div>
+          <div class="vibe-tag" id="vibeTag">—</div>
+        </div>
+      </section>
+
+      <!-- ② ACTIVITY SCORES ── 6 activities rated 0-100 -->
+      <section class="activity-card glass-card">
+        <h3 class="card-title">Activity Scores</h3>
+        <div class="activity-grid" id="activityGrid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ③ OUTFIT BUILDER ── what to wear today -->
+      <section class="outfit-card glass-card">
+        <h3 class="card-title">What to Wear</h3>
+        <div class="outfit-temp-label" id="outfitTempLabel">—</div>
+        <div class="outfit-items" id="outfitItems">
+          <!-- Populated by JS -->
+        </div>
+        <div class="outfit-tip" id="outfitTip">—</div>
+      </section>
+
+      <!-- ④ BEST TIME TO GO OUTSIDE -->
+      <section class="besttime-card glass-card">
+        <h3 class="card-title">Best Time Outside</h3>
+        <div class="besttime-winner" id="besttimeWinner">
+          <div class="bw-time" id="bwTime">—</div>
+          <div class="bw-icon" id="bwIcon">—</div>
+          <div class="bw-reason" id="bwReason">—</div>
+        </div>
+        <div class="besttime-bars" id="besttimeBars">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ⑤ AMBIENT SOUND PLAYER ── synthesized weather audio -->
+      <section class="sound-card glass-card">
+        <h3 class="card-title">Ambient Sound</h3>
+        <div class="sound-player">
+          <button class="sound-play-btn" id="soundPlayBtn">
+            <span class="play-icon" id="playIcon">▶</span>
+            <span id="soundLabel">Play weather sounds</span>
+          </button>
+          <div class="sound-bars" id="soundBars">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span>
+          </div>
+          <div class="sound-volume">
+            <span class="vol-icon">🔈</span>
+            <input type="range" id="volumeSlider" min="0" max="100" value="60" class="vol-slider"/>
+            <span class="vol-icon">🔊</span>
+          </div>
+        </div>
+        <div class="sound-desc" id="soundDesc">—</div>
+      </section>
+
+    </div><!-- end dashboard -->
+  </main>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="site-footer">
+    <p>Powered by <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a> · Built with pure HTML/CSS/JS</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="extras.js"></script>
+</body>
+</html>
